@@ -1,0 +1,89 @@
+/* ==========================================================================
+   Vue adapter / compatibility layer
+   - 继承 demo.html 的设计系统，仅补充跨端安全区、回退与 Vue 挂载相关规则
+   ========================================================================== */
+
+html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+}
+
+#app,
+.app {
+    min-height: 100vh;
+    min-height: 100dvh;
+}
+
+/* OTP 组件独立使用时也保持一致的成功态 */
+.otp.is-complete .otp-input {
+    border-color: rgba(var(--success-rgb), .45);
+    color: #237a4d;
+}
+
+/* iOS / Android 浏览器地址栏高度变化时提供 vh 回退 */
+@media (max-width: 560px) {
+    .modal {
+        max-height: calc(100vh - 28px);
+        max-height: calc(100dvh - 28px);
+    }
+}
+
+/* 刘海屏 / 安全区 */
+@supports (padding: max(0px)) {
+    @media (max-width: 980px) {
+        .topbar-inner {
+            padding-right: max(28px, env(safe-area-inset-right));
+            padding-left: max(28px, env(safe-area-inset-left));
+        }
+
+        .page {
+            padding-right: max(28px, env(safe-area-inset-right));
+            padding-left: max(28px, env(safe-area-inset-left));
+        }
+
+        .demo-sidebar {
+            padding-top: calc(22px + env(safe-area-inset-top));
+            padding-bottom: calc(16px + env(safe-area-inset-bottom));
+        }
+    }
+
+    @media (max-width: 620px) {
+        .topbar-inner {
+            padding-right: max(16px, env(safe-area-inset-right));
+            padding-left: max(16px, env(safe-area-inset-left));
+        }
+
+        .page {
+            padding-right: max(16px, env(safe-area-inset-right));
+            padding-left: max(16px, env(safe-area-inset-left));
+        }
+    }
+}
+
+/* 不支持 backdrop-filter 的浏览器：改用更实的底色，保证文字可读 */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .demo-sidebar { background: #f4f6fb; }
+    .topbar { background: #eef2fa; }
+    .hero { background: #eef3ff; }
+    .quick-search-panel,
+    .dropdown-menu,
+    .popover { background: #f7f9ff; }
+    .modal,
+    .drawer { background: #f2f5fd; }
+}
+
+/* Safari 15.4 之前没有 :focus-visible，用 :focus 兜底 */
+@supports not selector(:focus-visible) {
+    :where(a, button, input, textarea, select, [tabindex]):focus {
+        outline: 2px solid rgba(var(--accent-rgb), .55);
+        outline-offset: 2px;
+    }
+}
+
+/* 触屏设备取消 sticky hover 位移给用户带来的干扰（颜色反馈保留） */
+@media (hover: none) {
+    .card-hover:hover {
+        border-color: rgba(255, 255, 255, .82);
+        background: rgba(255, 255, 255, .5);
+    }
+}

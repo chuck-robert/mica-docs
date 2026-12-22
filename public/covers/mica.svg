@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" role="img" aria-labelledby="title desc">
+    <title id="title">蓝色山峦</title>
+    <desc id="desc">浅蓝天空下的蓝色山峦与圆形太阳。</desc>
+    <rect width="800" height="500" fill="#dbe4ff"/>
+    <circle cx="612" cy="144" r="58" fill="#ffd43b"/>
+    <path d="M0 365 175 200 320 320 472 148 660 340 800 254V500H0Z" fill="#bac8ff"/>
+    <path d="M0 410 150 284 286 380 430 247 582 370 704 305 800 360V500H0Z" fill="#91a7ff"/>
+    <path d="M0 456 122 358 250 430 392 326 548 426 676 361 800 414V500H0Z" fill="#5c7cfa"/>
+    <circle cx="150" cy="120" r="6" fill="#ffffff" opacity=".8"/>
+    <circle cx="196" cy="92" r="4" fill="#ffffff" opacity=".8"/>
+    <circle cx="244" cy="132" r="5" fill="#ffffff" opacity=".65"/>
+    <rect x="58" y="436" width="130" height="6" rx="3" fill="#ffffff" opacity=".28"/>
+</svg>

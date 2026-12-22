@@ -1,0 +1,61 @@
+import sharp from 'sharp'
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import fs from 'node:fs'
+import os from 'node:os'
+import path from 'node:path'
+import { build, shipped } from '../src/build.js'
+
+test('nested routes, Markdown components, static assets and clean rebuilds',async t => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(),'mica-test-'))
+  t.after(()=>fs.rmSync(root,{recursive:true,force:true}))
+  fs.cpSync(shipped('../starter'),root,{recursive:true})
+  const put = (name,data)=>fs.writeFileSync(path.join(root,name),data)
+  const get = name=>fs.readFileSync(path.join(root,'dist',name),'utf8')
+  put('mica.config.mjs',"export default {base:'/manual/',site:'https://example.org',stickers:{wave:'/wave.svg'}}")
+  fs.mkdirSync(path.join(root,'docs/guide'))
+  put('docs/guide/入门.md','# 起步\n\n## 标题\n\n## 标题\n\n[首页](/index.md?q=1#开始)\n\n:icon[i-search] :sticker[wave] :rocket: $x^2$\n\n::: demo 按钮\n```html\n<button>按我</button>\n```\n:::\n')
+  put('public/wave.svg','<svg/>')
+  put('public/robots.txt','User-agent: *\r\nDisallow: /private/\r\n')
+  put('public/llms.txt','手写内容\n')
+  const pic=await sharp({create:{width:28,height:18,channels:3,background:'#aa22cc'}}).png().toBuffer()
+  put('public/sample.png',pic)
+  put('public/original.png',pic)
+  put('docs/showcase.md','---\ntags: [视觉]\nshowSource: true\n---\n# 图解\n\n::: gallery 示例\n![缩略图](/sample.png)\n![原图](/original.png?original)\n:::\n\n~~~mermaid\nflowchart LR\n A-->B\n~~~\n\n[外链](https://external.example.com)')
+  const {count} = await build(root)
+  assert.equal(count,4)
+  assert.match(get('index.html'),/id="home-title"/)
+  assert.match(get('index.html'),/编辑此文件来修改首页/)
+  assert.doesNotMatch(get('introduction.html'),/查看 Markdown 源码/)
+  assert.ok(!fs.existsSync(path.join(root,'dist/_mica/source/introduction.html.txt')))
+  assert.equal(get('_mica/source/showcase.html.txt'),fs.readFileSync(path.join(root,'docs/showcase.md'),'utf8'))
+  for (const special of ['index.html','404.html','tags.html']) {
+    assert.doesNotMatch(get(special),/查看 Markdown 源码/)
+    assert.ok(!fs.existsSync(path.join(root,'dist/_mica/source',special+'.txt')))
+  }
+  assert.match(get('404.html'),/id="not-found-heading"/)
+  assert.doesNotMatch(get('index.html'),/class="docs-card"/)
+  assert.match(get('404.html'),/name="robots" content="noindex"/)
+  assert.ok(get('rss.xml').includes('https://example.org/manual/showcase.html'))
+  assert.match(get('tags.html'),/id="tag-视觉"/)
+  const showcase=get('showcase.html')
+  for(const fragment of ['property="og:image"','gallery-stage','docs-diagram','target="_blank"','/manual/sample.png.webp','src="/manual/original.png"']) assert.ok(showcase.includes(fragment),fragment)
+  assert.equal((await sharp(fs.readFileSync(path.join(root,'dist/sample.png.webp'))).metadata()).format,'webp')
+  assert.ok(!fs.existsSync(path.join(root,'dist/original.png.webp')))
+  const html = get('guide/入门.html')
+  for (const fragment of ['id="标题-2"','href="/manual/?q=1#','/manual/_mica/icons.svg#i-search','/manual/wave.svg','🚀','class="katex"','srcdoc="&lt;button','docs-code-copy']) assert.ok(html.includes(fragment),fragment)
+  assert.equal((html.match(/<h1\b/g)||[]).length,1)
+  assert.match(get('sitemap.xml'),/https:\/\/example.org\/manual\/guide\/%E5%85%A5%E9%97%A8.html/)
+  assert.equal(get('llms.txt'),'手写内容\n')
+  assert.equal(get('robots.txt'),'User-agent: *\r\nDisallow: /private/\r\n')
+  assert.ok(!fs.existsSync(path.join(root,'dist/guide/入门.md')))
+  put('docs/guide/入门.md',':icon[missing]')
+  await assert.rejects(build(root),/未知 Mica 图标/)
+  assert.equal(get('guide/入门.html'),html)
+  put('docs/showcase.md',get('_mica/source/showcase.html.txt').replace('showSource: true','showSource: false'))
+  fs.unlinkSync(path.join(root,'docs/guide/入门.md'))
+  await build(root)
+  assert.ok(!fs.existsSync(path.join(root,'dist/guide/入门.html')))
+  assert.ok(!fs.existsSync(path.join(root,'dist/_mica/source/showcase.html.txt')))
+  assert.doesNotMatch(get('showcase.html'),/查看 Markdown 源码/)
+})

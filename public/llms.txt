@@ -1,0 +1,9 @@
+# Mica Docs
+
+> 使用 Markdown 构建静态文档站。
+
+## 使用指南
+- [快速开始](./quick-start.html)：创建并预览文档站。
+- [组件语法](./writing.html)：文档组件对应的 Markdown 语法。
+- [富文本](./media.html)：图标、公式与表情包。
+- [配置与部署](./configuration.html)：生成 HTML 和爬虫入口。
