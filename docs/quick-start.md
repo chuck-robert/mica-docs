@@ -1,56 +1,41 @@
 ---
-tags: [入门]
 title: 快速开始
-description: 从本地安装包创建站点，写下第一页并检查构建结果。
+description: 安装本地 CLI，验证首页、文章和生产构建三个入口。
 group: 入门
-iconColor: random
-icon: i-arrow-right
-order: 1
+tags: [入门]
 ---
 
-## 生成并安装工具
+## 安装并初始化
 
-安装 Node.js 22.12 或更高版本。在 mica-docs 源码目录运行：
+需要 Node.js 22.12 或更高版本。在本仓库运行 `npm ci` 安装锁文件中的依赖。如果只是维护本站，直接运行 `npm run dev`。创建独立站点时，先运行 `npm pack`，再把生成的包安装到本机：
 
-```sh
-npm ci
-npm pack
-```
-
-在准备存放文档项目的目录安装刚生成的包。将下面的路径换成实际位置。
-
-```sh
+~~~sh
 npm install --global /path/to/mica-docs-0.3.0.tgz
 mica-docs init my-docs
 cd my-docs
 mica-docs dev
-```
+~~~
 
-打开终端打印的网址。修改 Markdown 后，等待终端提示更新，再刷新页面。
+初始化使用空目录。打开终端打印的完整地址；默认端口为 5173。可用 `mica-docs dev --port 5180` 指定端口。
 
-## 添加页面
+## 修改三个入口
 
-在 `docs/guide.md` 写入以下内容。侧栏自动收录新页面，`order` 越小越靠前。
+1. 打开 `docs/index.md`，修改首页正文，再刷新根路径。
+2. 在 `docs/.config/header.md` 写入 `[安装指南](/install.md)`。
+3. 新建 `docs/install.md`，填写下面的内容。点击首页导航应到达 `install.html`。
 
-```md
+~~~md
 ---
 title: 安装指南
 group: 入门
-order: 2
+order: 1
 ---
 
-## 环境准备
+## 环境检查
 
-请安装 Node.js 22.12 或更高版本。
-```
+先运行 `node --version` 确认本机版本。
+~~~
 
-在首页用 `[安装指南](guide.md)` 链接到新页。发布时链接将指向 `guide.html`。
+## 交付前预览
 
-## 构建和预览
-
-```sh
-mica-docs build
-mica-docs preview
-```
-
-打开 `http://127.0.0.1:4173/guide.html` 验证直达链接。维护本手册时，也可以在源码仓库直接运行 `npm run dev`、`npm run build` 和 `npm run preview`。
+停止开发服务后运行 `mica-docs build` 和 `mica-docs preview`。从预览地址直接打开 `/install.html`，检查标题和章节锚点。正式部署前在根配置设置域名与路径，详见[配置与部署](configuration.md)。想修改首页命令、页脚或区域动画时，继续阅读[区域配置](regions.md)。

@@ -10,6 +10,8 @@ import sharp from 'sharp'
 import {imagePipeline} from './images.js'
 import {searchPassages} from './search.js'
 import {feed} from './publish.js'
+import {preparePage,pluginContext} from './plugins.js'
+import {readRegions} from './regions.js'
 import {expandImports} from './import-content.js'
 import {highlightBlocks} from './code-block.js'
 import { sprite } from './media.js'
@@ -37,20 +39,31 @@ export async function settings(root) {
     if(overlap(config.themeDir,config.outDir) || overlap(config.themeDir,config.srcDir)) throw Error('themeDir 需要独立于文档目录与输出目录')
     config.watchFiles.add(config.themeDir)
   }
-  config.plugins=await Promise.all((config.plugins || []).map(async entry=>{
+  const pluginDir=path.join(config.srcDir,'.plugins')
+  const discovered=exists(pluginDir)?fs.readdirSync(pluginDir,{withFileTypes:true}).filter(f=>f.isFile() && !f.name.startsWith('.') && /\.m?js$/.test(f.name)).map(f=>path.join(pluginDir,f.name)).sort():[]
+  const entries=(config.plugins || []).map(entry=>typeof entry==='string'?path.resolve(root,entry):entry)
+  const pluginEntries=[...new Set([...entries,...discovered])]
+  config.plugins=await Promise.all(pluginEntries.map(async entry=>{
     if(typeof entry!=='string') return entry
     const file=path.resolve(root,entry)
     config.watchFiles.add(file)
     return (await import(pathToFileURL(file).href+'?t='+fs.statSync(file).mtimeMs)).default
   }))
+  config.plugins.forEach((plugin,index)=>{
+    if(!plugin || typeof plugin!=='object' || Array.isArray(plugin)) throw Error('插件需要默认导出对象：'+String(pluginEntries[index]))
+    for(const hook of ['transform','frontmatter','markdown']) {
+      if(plugin[hook]!==undefined && typeof plugin[hook]!=='function') throw Error((plugin.name || 'plugin')+'.'+hook+' 需要是函数')
+    }
+  })
   config.scopes = collections(config)
   return config
 }
 
-function* files(dir, prefix = '', excluded = new Set()) {
+function* files(dir, prefix = '', excluded = new Set(), hideSystem=false) {
   for (const item of fs.readdirSync(dir, {withFileTypes: true})) {
+    if(hideSystem && item.name.startsWith('.')) continue
     const name = prefix + item.name
-    if (item.isDirectory() && !excluded.has(path.join(dir,item.name))) yield* files(path.join(dir,item.name), name + '/', excluded)
+    if (item.isDirectory() && !excluded.has(path.join(dir,item.name))) yield* files(path.join(dir,item.name), name + '/', excluded, hideSystem)
     if (item.isFile()) yield name
   }
 }
@@ -108,17 +121,17 @@ export async function build(root) {
   for(const scope of c.scopes) roots.add(path.join(scope.dir,'_pages'))
   for (const scope of c.scopes) {
     const inputs = []
-    for (const file of files(scope.dir,'',roots)) {
+    for (const file of files(scope.dir,'',roots,true)) {
       if (/\.md$/i.test(file)) inputs.push(file)
       else assets.push([scope.prefix+file,path.join(scope.dir,file)])
     }
     if(!inputs.includes('index.md')) throw Error('请创建 '+path.join(scope.dir,'index.md'))
     const specials=new Map()
-    for(const dir of [c.themeDir && path.join(c.themeDir,'pages',scope.prefix),path.join(scope.dir,'_pages')].filter(Boolean)) {
+    for(const dir of [c.themeDir && path.join(c.themeDir,'pages',scope.prefix),path.join(scope.dir,'_pages'),path.join(scope.dir,'.pages')].filter(Boolean)) {
       if(!exists(dir)) continue
       for(const entry of fs.readdirSync(dir,{withFileTypes:true})) {
         const file=entry.name
-        if(!entry.isFile() || !file.endsWith('.md')) continue
+        if(!entry.isFile() || file.startsWith('.') || !file.endsWith('.md')) continue
         const key=file.slice(0,-3)
         if(['index','404','tags','home'].includes(key)) throw Error('特殊页面名称已被占用 '+key)
         if(c.specialPages?.[key]!==false) specials.set(file,path.join(dir,file))
@@ -130,15 +143,14 @@ export async function build(root) {
   const images = imagePipeline(c,assets)
   c.imageUrl = images.url
   const md = markdown(c)
+  await readRegions(c,md)
   const destinations = new Map()
   for (const scope of c.scopes) {
     const separateIntro=!scope.prefix && documents.get(scope).some(entry=>entry.file==='introduction.md' && !entry.special)
     for (const {file,full,special=false} of documents.get(scope)) {
       try {
         const raw=read(full)
-        let source=raw
-        for(const plugin of c.plugins) source=await plugin.transform?.(source,{file:full,scope}) ?? source
-        const {meta,body:original}=readPage(source)
+        const {meta,body:original}=await preparePage(c.plugins,raw,pluginContext(c,full,scope),readPage)
         const body=expandImports(original,full,c)
         const env = { headings: [],file,scope,frontmatter:meta }
         const tokens = md.parse(body, env)
@@ -159,9 +171,12 @@ export async function build(root) {
         await highlightBlocks(blocks,c.markdown)
         if(landing) {
           c.home={...c.home,title:meta.title || (hasTitle && title) || c.home?.title || c.title,
-            description:meta.description ?? c.home?.description,command:meta.command ?? c.home?.command,
-            showExamples:meta.showExamples ?? true,showNotes:meta.showNotes ?? true}
-          c.homeBlocks=blocks
+            description:meta.description ?? c.home?.description,command:meta.command ?? c.home?.command}
+          const {body:homeBody,...overrides}=c.regions.home || {}
+          Object.assign(c.home,overrides)
+          const homeEnv={...env,headings:[],frontmatter:c.home}
+          c.homeBlocks=homeBody?articleBlocks(md,md.parse(homeBody,homeEnv),homeEnv,demos):blocks
+          if(homeBody) await highlightBlocks(c.homeBlocks,c.markdown)
         }
         if(onlyLanding) continue
         const cover = images.url(contentUrl(meta.cover,env,c,true))
@@ -232,7 +247,7 @@ export async function build(root) {
     write('_mica/share.png',await sharp(Buffer.from(artwork)).png().toBuffer())
     write('sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+[{canonical:new URL(c.base,c.site).href},...pages].map(p => '<url><loc>'+escape(p.canonical)+'</loc></url>').join('\n')+'</urlset>\n')
     write('_mica/icons.svg',sprite)
-    for(const name of ['folio','ink','prism']) write('_mica/brand/'+name+'.svg',read(shipped(name==='folio'?'./theme/logo.svg':'./theme/brand/'+name+'.svg')))
+    for(const name of ['jelly','folio','ink','prism']) write('_mica/brand/'+name+'.svg',read(shipped(name==='folio'?'./theme/logo.svg':'./theme/brand/'+name+'.svg')))
     for (const [pkg,name] of [['mermaid','mermaid.min.js'],['jspdf','jspdf.umd.min.js']]) {
       assets.push(['_mica/'+name,path.join(path.dirname(require.resolve(pkg)),name)])
     }

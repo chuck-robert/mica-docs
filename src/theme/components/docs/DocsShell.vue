@@ -170,6 +170,7 @@ onBeforeUnmount(() => {
                         separator="chevron"
                         aria-label="面包屑"
                     />
+                    <nav v-if="site.regions.header?.onDocs" v-region="'header'" class="docs-region-header" aria-label="站点导航" v-html="site.regions.header.html"></nav>
                     <DocsTools desktop class="docs-header-tools" />
                     <MicaDropdown :class="{'theme-merged':site.mergeMenus}" class="docs-theme-toggle" :items="themes" :model-value="preference" selectable
                         :icon="isDark ? 'ic-moon' : 'ic-sun'" aria-label="明暗主题 / Theme" @select="(item,event)=>choose(item.id,event)" />
@@ -177,6 +178,7 @@ onBeforeUnmount(() => {
 
                 <div class="docs-card">
                     <slot />
+                    <footer v-if="site.regions.footer?.onDocs" v-region="'footer'" class="docs-region-footer" v-html="site.regions.footer.html"></footer>
                 </div>
             </main>
         </div>

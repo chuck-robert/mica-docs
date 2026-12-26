@@ -5,6 +5,7 @@ import {openGraph} from '../share-meta.js'
 import Home from './Home.vue'
 import Missing from './Missing.vue'
 import App from './App.vue'
+import {regionDirective} from './regions'
 import { ripple } from './directives/ripple'
 export function createSite(server) {
   const router = createRouter({
@@ -22,7 +23,7 @@ export function createSite(server) {
     } else robots?.remove()
     if (!page) {
       const home=to.name==='site-home'
-      page={system:true,title:home?(site.home.title || site.title):'404',locale:site.fallbackLocale,description:home?(site.home.description || site.description || site.title):'页面未找到',
+      page={system:true,title:home?(site.home.title || site.title):'404',locale:site.fallbackLocale,description:home?(site.home.description || site.description || site.title):(site.regions['404']?.title || '页面未找到'),
         canonical:new URL(site.base+(home?'':'404.html'),site.origin).href,shareImage:new URL(site.base+'_mica/share.png',site.origin).href}
     }
     document.documentElement.lang = page.locale
@@ -31,7 +32,7 @@ export function createSite(server) {
     document.querySelector('link[rel=canonical]').href = page.canonical
     document.querySelector('meta[name=description]').content = page.description
   })
-  const app = createSSRApp(App).use(router).directive('ripple',ripple)
+  const app = createSSRApp(App).use(router).directive('ripple',ripple).directive('region',regionDirective)
   return {app,router}
 }
 

@@ -1,12 +1,14 @@
 ---
-tags: [入门]
 title: Mica Docs 0.1 手册
-description: 初版 Markdown 文档系统的用法摘要。
+description: 历史版本入口与最小写作示例。
+group: 入门
+tags: [入门]
 ---
-## 编写和预览
 
-在 `docs/index.md` 编写首页。运行 `mica-docs dev` 预览，运行 `mica-docs build` 生成静态站点。
+## 编写第一篇说明
 
-## 初版语法
+在历史版本目录中创建 Markdown 文件，用二级标题划分步骤。本文存放于 `docs/v1/index.md`，对应 `/v1/index.html`。编辑最新版前，请先检查侧栏中的版本选择。
 
-用二级标题组织章节。使用 `::: demo` 展示 HTML 或 Vue 示例，`::: api` 编写 API 表格，`::: a11y` 列出键盘或读屏说明。
+## 发布和查找
+
+运行 `mica-docs build` 后一起部署版本目录与公共资源。打开历史版文章再搜索，结果只包含本版本与语言的内容。页面上方的版本菜单可以回到最新版。

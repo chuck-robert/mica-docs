@@ -8,6 +8,8 @@ tags: [Markdown, 示例]
 
 [[toc]]
 
+这篇文章可以从文末打开 Markdown 原文。试着切换代码组的两个文件，比较行号、聚焦和诊断标记，再查看源文件中对应的围栏。
+
 ## 导航与排版 {#navigation}
 
 用 `{#navigation}` 为标题指定稳定地址。站内支持[相对路径](./quick-start.md)、[页内锚点](#code)和[外部链接](https://vitepress.dev/zh/guide/markdown)。文件开头的 YAML 设置标题、描述和标签。
@@ -56,7 +58,9 @@ throw Error('示例') // [!code error]
 
 下面这个示例从文件的 greet 区域读取，文件名、语言、行号和高亮范围都可以覆盖。
 
-<<< @/_pages/sample.js#greet{2 js:line-numbers} [问候函数]
+<<< @/.partials/sample.js#greet{2 js:line-numbers} [问候函数]
+
+将只供引用的文件放在 `docs/.partials/`，即可避免片段自身出现在菜单和搜索中。区域名拼写错误会中止构建，先核对代码里的 region 与 endregion 是否成对。
 
 Markdown 片段用 `<!--@include: ./parts/intro.md-->` 引入，文件名后可以加 `{3,}`、`{,10}` 或 `{3,10}` 筛选行。嵌套引用按所在文件解析。
 

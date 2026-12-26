@@ -27,6 +27,10 @@ function virtualPages(config,pages,demos,write) {
   demos.forEach((source,i)=>modules.set(demoId(i),source))
   const {title,base,locales,versions,defaultLocale,fallbackLocale,defaultVersion,theme:themeMode='system',menu=[],pagination=true}=config
   const site = {title,base,logo:config.logo,specialPages:config.specialPages || {},sidebarBrand:config.sidebarBrand ?? {},mergeMenus:config.mergeMenus!==false,readingProgress:config.readingProgress!==false,readingTime:config.readingTime!==false,imageMap:config.imageMap,description:config.description,version:config.version || '0.3.0',home:config.home || {},scopes:config.scopes.map(({prefix,locale,edition})=>({prefix,locale,edition})),origin:config.site,locales,versions,defaultLocale,fallbackLocale,defaultVersion,theme:themeMode,menu,pagination}
+  site.regions=Object.fromEntries(Object.entries(config.regions).map(([name,{body,...options}])=>[name,options]))
+  const hooks=Object.entries(config.regionScripts)
+  hooks.forEach(([name,source])=>modules.set('virtual:mica-hook-'+name,source))
+  modules.set('virtual:mica-region-hooks',hooks.map(([name],i)=>'import hook'+i+' from "virtual:mica-hook-'+name+'"').join('\n')+'\nexport default {'+hooks.map(([name],i)=>JSON.stringify(name)+':hook'+i).join(',')+'}')
   const catalog=[]
   const metadata = [...pages,{id:'__home_body__',blocks:config.homeBlocks || []}].map((p,i)=>{
     const isHome=i===pages.length
@@ -59,7 +63,7 @@ function virtualPages(config,pages,demos,write) {
   })
   data('mica:catalog',{site,pages:catalog})
   modules.set('virtual:mica-site',"import {shallowReactive} from 'vue';import catalog from 'mica:catalog';export const site=shallowReactive(catalog.site);export const pages=["+metadata.filter(Boolean).join(',')+'].map(p=>shallowReactive(p))')
-  return {dataFiles,imports,key:JSON.stringify([config.base,shapes,demos]),plugin:{name:'mica-documents',enforce:'pre',resolveId(id){if(modules.has(id)) return id},load(id){if(modules.has(id)) return modules.get(id)}}}
+  return {dataFiles,imports,key:JSON.stringify([config.base,shapes,demos,config.regionScripts]),plugin:{name:'mica-documents',enforce:'pre',resolveId(id){if(modules.has(id)) return id},load(id,options){if(options?.ssr && id==='virtual:mica-region-hooks') return 'export default {}';if(modules.has(id)) return modules.get(id)}}}
 }
 
 export async function renderSite(c,pages,demos,write) {
@@ -96,7 +100,7 @@ export async function renderSite(c,pages,demos,write) {
     const overrides = accent ? '<style>:root{--accent:#'+accent+';--accent-rgb:'+rgb.join(',')+'}</style>' : ''
     const systemPages = [
       {path:'/',dest:'index.html',title:c.home?.title || c.title,description:c.home?.description || c.description || c.title},
-      {path:'/404.html',dest:'404.html',title:'404',description:'页面未找到'}
+      {path:'/404.html',dest:'404.html',title:'404',description:c.regions['404']?.title || '页面未找到'}
     ].map(p=>({...p,locale:c.fallbackLocale,canonical:new URL(c.base+(p.path==='/'?'':p.dest),c.site).href,shareImage:new URL(c.base+'_mica/share.png',c.site).href,system:true}))
     const allPages=[...pages,...systemPages]
     // Each rebuild gets an isolated module graph that is released after rendering.
@@ -111,7 +115,7 @@ export async function renderSite(c,pages,demos,write) {
         continue
       }
       const {html,teleports}=rendered[i]
-      const favicon=!c.logo || ['ink','prism','folio'].includes(c.logo)?c.base+'_mica/brand/'+(c.logo || 'folio')+'.svg':/^(https?:|\/\/)/.test(c.logo)?c.logo:c.base+c.logo.replace(/^\//,'')
+      const favicon=!c.logo || ['jelly','ink','prism','folio'].includes(c.logo)?c.base+'_mica/brand/'+(c.logo || 'jelly')+'.svg':/^(https?:|\/\/)/.test(c.logo)?c.logo:c.base+c.logo.replace(/^\//,'')
       const og = Object.entries(openGraph(page,c)).map(([name,value])=>'<meta property="'+name+'" content="'+escape(value)+'">').join('\n')
       write(page.dest,`<!doctype html>
 <html class="${page.system?'':'docs-html'}" lang="${escape(page.locale)}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">

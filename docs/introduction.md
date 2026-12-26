@@ -1,23 +1,25 @@
 ---
-tags: [入门]
 title: Mica Docs 使用手册
-description: 用 Markdown 编写组件指南、交互示例和 API 参考，一次构建即可部署到静态服务器。
+description: 从建站、写作到插件开发，沿着同一个项目走一遍。
 group: 入门
-iconColor: random
-icon: i-layers
-order: 0
+tags: [入门]
 ---
 
-## 从这里开始
+## 第一次使用
 
-:icon[i-layers] 初次搭建文档站时，先按[快速开始](quick-start.md)运行本地站点，再用[组件语法](writing.md)编写第一个演示。
+在[快速开始](quick-start.md)中安装 CLI，创建空项目并预览第一篇文章。保存 Markdown 后，页面会在浏览器中更新；正式发布前，用静态预览检查同一个地址。默认首页是 `/`，手册入口是 `/introduction.html`。
 
-| 你想做什么 | 阅读 |
+## 按任务阅读
+
+| 你正在做什么 | 阅读顺序 |
 | --- | --- |
-| 将 Vue 文档组件改写成 Markdown | [组件语法](writing.md) |
-| 插入公式、图标和表情 | [富文本](media.md) · [图标目录](icons.md) |
-| 修改主题、导航和站点路径 | [配置与部署](configuration.md) |
+| 把已有说明整理成文档 | [文章结构](authoring.md) → [组件语法](writing.md) → [Markdown 扩展](markdown-extensions.md) |
+| 编写可操作的组件示例 | [在线调试](playground.md) → [图标目录](icons.md) → [公式与表情](media.md) |
+| 修改站点外观和菜单 | [区域配置](regions.md) → [主题与特殊页](extensions.md) |
+| 维护多个版本或语言 | [内容目录与版本切换](site-options.md) |
+| 开发自己的写作语法 | [插件 API 与完整示例](plugin-api.md) |
+| 准备上线 | [图片、图库和分享](publishing.md) → [部署配置](configuration.md) |
 
-## 文档如何交付
+## 文件从哪里来
 
-每个 Markdown 文件都有对应的 HTML 页面。比如 `docs/guide/button.md` 会生成 `dist/guide/button.html`。正文、目录和公式在构建时生成，搜索和代码复制由浏览器完成。
+普通文章和配套资源放在 `docs/`。公共下载文件放在 `public/`。系统输入放在点目录中：`.config` 提供站点区域，`.plugins` 提供构建插件，`.partials` 存放只供引用的片段。生成器将文章编译成 HTML，并生成搜索索引、RSS 和站点地图。

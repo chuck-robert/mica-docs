@@ -7,6 +7,10 @@ tags: [Markdown, 富文本, 发布]
 icon: i-image
 order: 4.5
 ---
+## 准备一篇可分享的图文指南
+
+先给文章写明 `title`、`description` 和 `tags`。把同一组图片放入图库；描述时序或状态转换时，使用文本可维护的 Mermaid 图。构建完成后，分别检查移动端浏览、图片下载、RSS 和分享卡片。
+
 ## 图库
 
 用 `::: gallery 标题` 包裹 Markdown 图片。替代文字描述图片，可选的图片标题显示在缩略图下方。顶部显示文件名，底部缩略图和两侧箭头均可换图。点击「大图」打开查看器。滚轮或双指捏合缩放，放大后拖动平移；鼠标也可按住 Shift 上下拖动缩放。双击图片重置或放大。
@@ -79,5 +83,5 @@ images: { quality: 82, exclude: ['artwork/**', '**/*.original.png'] }
 
 站点首页位于 `/`，默认文档入口是 `/introduction.html`。构建会生成独立的 `index.html`、`404.html`、`rss.xml` 和每页的 Open Graph 元信息。将托管平台的错误页指向 `404.html`。订阅地址为[站点 RSS](/rss.xml)。
 
-在站点配置设置正式域名 `site`。分享图片优先使用页首 `ogImage`，其次使用站点 `ogImage`、文章封面或默认站点图片。本页目录下方的工具栏可回到顶部、复制当前链接或导出 PNG、分页 PDF。
+发布前从静态预览直接打开本文，再检查 HTML 的 `og:url` 和 `og:image`。在站点配置设置正式域名 `site`。分享图片优先使用页首 `ogImage`，其次使用站点 `ogImage`、文章封面或默认站点图片。本页目录下方的工具栏可回到顶部、复制当前链接或导出 PNG、分页 PDF。
 

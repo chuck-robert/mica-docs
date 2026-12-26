@@ -1,3 +1,4 @@
+.docs-region-header{font-size:.875rem}.docs-region-footer{padding:1rem;text-align:center;border-top:1px solid var(--line-soft)}.docs-region-header p,.docs-region-footer p,.home-nav p,.home-footer p{margin:0}
 .md-inline-toc{display:grid;gap:.35rem;border-inline-start:2px solid var(--line-soft);padding-inline-start:1rem}.md-inline-toc .toc-level-3{margin-inline-start:1rem}
 .md-heading-link{color:var(--accent);font-size:.72em;text-decoration:none;opacity:0}.docs-section-title:hover .md-heading-link,.md-prose :is(h3,h4,h5,h6):hover .md-heading-link,.md-heading-link:focus-visible{opacity:1}
 .docs-code:has(.shiki-themes):not(.md-numbered) .line::before{display:none}

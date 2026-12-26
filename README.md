@@ -2,7 +2,7 @@
 
 从 mica-ui 提取的独立 Markdown 静态站点生成器。支持交互式 Vue 示例、代码组、公式、Mermaid 和图库。构建产物可以直接部署到静态服务器。
 
-![Mica Docs 首页，包含 Markdown 简介和交互组件](screenshots/homepage.png)
+![Mica Docs 首页，包含 由 Markdown 编写的首页章节](screenshots/homepage.png)
 
 ## 本地运行
 
@@ -20,6 +20,12 @@ npm run preview
 文档外壳、搜索、文章、演示、组件库、图标和样式来自 mica-ui 0.2.0（Apache-2.0），源码在 [src/theme](src/theme)。Markdown 编译器将文章映射到这些 Vue 组件，构建时预渲染每个页面。可以在[在线调试示例](docs/playground.md)中查看原版按钮属性面板的 Markdown 用法。
 
 [导航、语言与版本](docs/site-options.md) 介绍多语言目录、历史版本、分类首页、封面和阅读选项。
+
+## 系统配置和插件
+
+`docs/.config/` 中的 `home.md`、`header.md`、`footer.md`、`menu.md`、`404.md` 分别设置对应区域。可以用 Markdown 写内容，并添加 `js mica:mount` 围栏实现动画与交互。[区域接口与示例](docs/regions.md)
+
+把默认导出的 ES 模块放在 `docs/.plugins/` 即可加载。可注册 Markdown-it 规则、异步转换源文或为特定语言补充 frontmatter。[插件接口与示例](docs/plugin-api.md)
 
 ## 首页与源码
 

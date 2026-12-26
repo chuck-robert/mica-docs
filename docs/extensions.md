@@ -1,69 +1,41 @@
 ---
-title: 主题、插件与特殊页面
-group: 站点配置
-tags: [主题, 扩展]
+title: 主题与特殊页面
+description: 为站点提供独立样式、品牌和可开关的 Markdown 页面。
+group: 站点设置
+tags: [站点设置]
 ---
-# 主题、插件与特殊页面
 
-## 页面开关
+## 创建主题目录
 
-独立首页位于 `/`，标签聚合页位于 [tags.html](/tags.html)。两者默认开启。关闭首页后，根地址进入文档入口。404 是系统页面，始终输出，可[预览 404](/404.html)。
+在项目根建立 `theme/style.css`，并设置 `themeDir: './theme'`。这个文件在内置主题之后加载。样式引用的字体和图片放在 `theme/assets/`，CSS 内使用相对路径，例如 `url('./assets/title.woff2')`。可以分别覆盖 `.docs-brand strong` 和 `html.docs-dark .docs-brand strong` 来检查明暗模式。
 
-在每个语言和版本的文档目录中，用 `_pages/about.md` 创建特殊页面。它会进入文档侧栏、搜索和站点地图，输出为同级的 `about.html`。特殊页默认开启，没有源码面板。按文件名关闭即可从构建和导航中移除。本站的[阅读入口](/resources.html)演示了主题提供的特殊页。
+## 设置标志与侧栏
 
-~~~js
-export default {
-  specialPages: { home: true, tags: true, about: false },
-  theme: 'system',
-  themeDir: './theme'
-}
-~~~
-
-## 编写主题
-
-在主题目录放置 `style.css`。它在内置样式之后加载。样式引用的字体和图片放在 `assets/`，例如 `url('./assets/paper.webp')`。在 `pages/resources.md` 编写主题的特殊页面，可使用普通文档的 Markdown 组件。英文版示例路径是 `pages/en/resources.md`，历史英文版为 `pages/v1/en/resources.md`。项目文档目录中的同名 `_pages/resources.md` 优先。
-
-~~~css
-.docs-brand strong { font-weight: 750; }
-html.docs-dark .docs-brand small { color: #a9d8d0; }
-~~~
-
-## 侧栏品牌与标志
-
-`logo` 可以选用 `folio`（折页）、`prism`（棱镜）、`ink`（书印），也可以使用 public 下的图片或 HTTPS 图片地址。侧栏默认沿用站点标志和标题，版本随当前手册切换。将 `sidebarBrand` 设为 `false` 可收起整个品牌区。
-
-| 折页 · folio | 棱镜 · prism | 书印 · ink |
-| --- | --- | --- |
-| <img src="./_mica/brand/folio.svg" width="56" alt="折页"> | <img src="./_mica/brand/prism.svg" width="56" alt="棱镜"> | <img src="./_mica/brand/ink.svg" width="56" alt="书印"> |
+默认标志名为 `jelly`。旧站点仍可指定 `folio`、`prism`、`ink`。自有图片放在 `public/` 下，从站点根引用。侧栏可以使用另一张图片。下例保留站名和图标，隐藏版本徽标。
 
 ~~~js
 export default {
-  logo: 'folio',
+  themeDir: './theme',
+  logo: 'jelly',
   sidebarBrand: {
-    icon: 'prism', name: 'Mica Docs', subtitle: '开发者手册', version: '预览版',
-    showIcon: true, showName: true, showSubtitle: true, showVersion: false
+    name: '作者手册', subtitle: '开发文档', showVersion: false,
+    showName: true, showIcon: true, showSubtitle: true
   }
 }
 ~~~
 
-## 开发插件
+`sidebarBrand: false` 会收起整个品牌区。填写 `icon`、`name` 或 `version` 可覆盖对应值；未指定版本时随手册版本切换。
 
-`plugins` 按数组顺序执行，可以填写插件对象或相对项目根目录的 ESM 文件路径。路径形式支持开发服务监听插件文件。每个插件可实现下列任意钩子。代码在本地构建进程中执行。
+## 提供或覆盖一个特殊页
 
-~~~js [mica.config.mjs]
-export default { plugins: ['./plugins/product.mjs'] }
+在 `theme/pages/about.md` 写入页面正文。主题提供的英文页放在 `theme/pages/en/about.md`，历史英文页可放在 `theme/pages/v1/en/about.md`。项目作者可用该语言目录下的 `.pages/about.md` 替换主题版本。旧目录 `_pages` 仍可读取。特殊页进入导航和搜索，默认没有源码面板。
+
+~~~js
+export default { specialPages: { about: false, tags: true, home: true } }
 ~~~
 
-~~~js [plugins/product.mjs]
-export default {
-  name: 'product-name',
-  transform(source, { file, scope }) {
-    return source.replaceAll('{{product}}', 'Mica Docs')
-  },
-  markdown(md) {
-    md.renderer.rules.hr = () => '<hr class="product-divider">'
-  }
-}
-~~~
+关闭 `about` 会移除对应 HTML；关闭 `home` 后根路径进入手册。404 始终保留。可打开本站的[阅读入口](/resources.html)查看主题页面效果。
 
-`transform` 在解析 frontmatter 之前接收完整源文件，支持异步返回。单独配置 Markdown-it 可以用 `markdown.config(md)`。
+## 选择扩展位置
+
+改颜色和布局用主题 CSS，改文案或动画用[区域文件](regions.md)，为所有 Markdown 文章增加语法或派生元数据用[插件接口](plugin-api.md)。

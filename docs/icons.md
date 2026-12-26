@@ -8,6 +8,18 @@ icon: i-grid
 order: 4
 ---
 
+## 在文章与控件中选择图标
+
+先在本页查找名称，再复制右列短码。例如在说明文字中写 `:icon[i-search] 搜索`，等价于 :icon[i-search] 搜索。行内代码中的短码会原样显示。两个系列的前缀属于图标名称，复制时请同时保留。
+
+| 使用位置 | 示例 |
+| --- | --- |
+| Markdown 正文 | `:icon[i-search]{color="#4263eb"}` |
+| 文章 frontmatter | `icon: i-search` 与 `iconColor: '#4263eb'` |
+| Vue 示例 | 从 `@stearsoft/mica-ui` 导入 `MicaIcon` 并传入 `name="i-search"` |
+
+图标旁应提供可理解的操作名称。只有图标的按钮需要设置 `aria-label`；正文图标可搭配文字。下面的表也是实际渲染预览。
+
 ## i- 系列
 
 | 图标 | Markdown |

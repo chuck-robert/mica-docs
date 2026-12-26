@@ -1,45 +1,41 @@
 ---
-tags: [配置]
 title: 配置与部署
-description: 在站点根目录维护 mica.config.mjs，配置导航、主题、Markdown 插件和发布路径。
+description: 在域名根目录或子路径部署相同的静态产物，并检查索引、订阅与错误页。
 group: 站点设置
-iconColor: random
-icon: i-gear
-order: 5
+tags: [站点设置]
 ---
 
-## 站点配置
+## 选择生产地址
 
-```js
+假设最终地址是 `https://docs.example.org/manual/`，在项目根目录的 `mica.config.mjs` 配置：
+
+~~~js
 export default {
-  title: '团队手册',
-  version: '1.0',
-  lang: 'zh-CN',
-  site: 'https://docs.example.org',
-  base: '/manual/',
-  accent: '#4263eb',
-  stylesheet: 'theme.css',
-  tocDepth: 3,
-  srcDir: 'docs',
-  publicDir: 'public',
-  outDir: 'dist',
-  markdown: { typographer: true },
-  extendMarkdown(md) {
-    // md.use(yourMarkdownItPlugin)
-  }
+  title: '团队手册', site: 'https://docs.example.org', base: '/manual/',
+  srcDir: 'docs', publicDir: 'public', outDir: 'dist',
+  tocDepth: 3, accent: '#4263eb'
 }
-```
+~~~
 
-`site` 填写生产站点的域名，`base` 填写部署路径，开头和结尾都要有斜线。根目录部署时使用 `/`。正文内以单个斜线开头的链接会自动带上部署路径。
+`site` 决定 canonical、Open Graph、RSS 和站点地图中的域名。`base` 决定资源和链接前缀，根目录用 `/`，子路径必须以斜线开头和结尾。源目录、公共目录和输出目录应分开。菜单、页头和页脚的写法见[区域配置](regions.md)。
 
-## 主题和导航
+## 构建后检查哪些文件
 
-将额外的 CSS 放在 `public/theme.css`，用 `stylesheet` 指向它。可以覆盖 `--surface`、`--ink`、`--accent` 和 `--line`，用 `html.docs-dark` 设置深色模式。侧栏按页面的 `group` 分组，页内目录从二级标题收录到 `tocDepth` 指定的层级。
+| 文件 | 应检查的内容 |
+| --- | --- |
+| `index.html`、`introduction.html` | 一个打开独立首页，一个打开手册 |
+| `404.html` | 托管平台以 HTTP 404 返回此页面 |
+| `_mica/` | 客户端、代码高亮数据、图标和字体随 HTML 一起部署 |
+| `sitemap.xml`、`rss.xml` | 域名及路径与生产网址一致 |
+| `robots.txt`、`llms.txt` | 从 public 同名文件复制的人工维护内容 |
 
-## 搜索引擎和大模型入口
+## 验证一次子路径发布
 
-构建器根据实际页面和部署地址生成 `sitemap.xml`。手动编辑 `public/llms.txt` 写入文档介绍、关键页面和摘要，编辑 `public/robots.txt` 指定抓取指令。这两个文件会逐字节复制到输出根目录；缺少源文件时生成空文件。
+运行 `mica-docs build` 和 `mica-docs preview`。从终端给出的带前缀地址进入，直接刷新一篇深层文章，展开代码示例，再打开不存在的路径。上传整个输出目录到该前缀下。手动编辑源文件后重新构建，避免把修改只留在下次构建会替换的目录里。
 
-## 静态托管
+## 常见问题
 
-将整个 `dist/` 上传到对应路径，保留子目录和 `_mica/` 资源。页面可通过完整的 `.html` 地址直接访问。构建会清理已移除的页面，建议为每个站点使用专属输出目录。
+- 页面能打开但图标或脚本 404：检查 `base` 是否包含真实部署目录，并确认 `_mica/` 已上传。
+- 链接指向 localhost：设置 `site` 后重新生成产物，检查 HTML 的 canonical 与 RSS。
+- 扁平路由重名：修改源文件名或关闭 `flatRoutes`，构建错误会列出冲突路径。
+- 输出目录已有其他文件：使用专属的空目录。成功构建后工具会维护自己的输出标记。

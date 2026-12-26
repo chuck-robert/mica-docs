@@ -2,6 +2,7 @@
 import {computed,onMounted,ref} from 'vue'
 import {pages,site} from 'virtual:mica-site'
 import {brandLogo} from './brand'
+const copy=computed(()=>site.regions['404'] || {})
 const address=ref(''),query=ref('')
 const library=computed(()=>pages.filter(p=>p.locale===site.fallbackLocale && p.edition===site.defaultVersion))
 const matches=computed(()=>{
@@ -11,8 +12,8 @@ const matches=computed(()=>{
 onMounted(()=>{address.value=location.pathname})
 </script>
 <template>
-<div class="lost">
-<header><RouterLink to="/"><img :src="brandLogo(site)" width="32" height="32" alt="">{{ site.title }}</RouterLink><span>文档索引 / 404</span></header>
+<div v-region="'404'" class="lost">
+<header><RouterLink to="/"><img :src="brandLogo(site)" width="32" height="32" alt="">{{ site.title }}</RouterLink><span>{{copy.label || '文档索引 / 404'}}</span></header>
 <main>
 <div class="atlas" aria-hidden="true">
   <svg viewBox="0 0 460 350" fill="none">
@@ -24,10 +25,10 @@ onMounted(()=>{address.value=location.pathname})
     <g transform="translate(58 18) rotate(-7)"><rect width="106" height="60" rx="4" fill="#243f44"/><text x="12" y="44" fill="#faf9e9" font-size="43" font-family="monospace">404</text></g>
   </svg>
 </div>
-<section><h1 id="not-found-heading">页面未找到</h1><p>这个地址没有对应的文档。输入标题或关键词，继续查找你要读的内容。</p><code v-if="address" class="path">{{ address }}</code>
-<label><span aria-hidden="true">⌕</span><input v-model="query" type="search" aria-label="搜索文档目录" placeholder="搜索文档目录"></label>
-<nav aria-label="文档结果"><RouterLink v-for="p in matches" :key="p.id" :to="p.path">{{ p.title }} <span>↗</span></RouterLink><p v-if="!matches.length" role="status">没有匹配的文档，请换个关键词。</p></nav>
-<RouterLink class="back" to="/">← 返回首页</RouterLink></section>
+<section><h1 id="not-found-heading">{{copy.title || '页面未找到'}}</h1><div v-if="copy.html" v-html="copy.html"></div><p v-else>这个地址没有对应的文档。输入标题或关键词，继续查找你要读的内容。</p><code v-if="address" class="path">{{ address }}</code>
+<label><span aria-hidden="true">⌕</span><input v-model="query" type="search" :aria-label="copy.search || '搜索文档目录'" :placeholder="copy.search || '搜索文档目录'"></label>
+<nav aria-label="文档结果"><RouterLink v-for="p in matches" :key="p.id" :to="p.path">{{ p.title }} <span>↗</span></RouterLink><p v-if="!matches.length" role="status">{{copy.empty || '没有匹配的文档，请换个关键词。'}}</p></nav>
+<RouterLink class="back" to="/">{{copy.back || '← 返回首页'}}</RouterLink></section>
 </main></div>
 </template>
 <style scoped>

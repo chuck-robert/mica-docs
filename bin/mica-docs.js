@@ -91,7 +91,7 @@ async function main() {
     const watcher = watch([c.srcDir,c.publicDir,...c.watchFiles,path.join(root,'mica.config.mjs')],{ignoreInitial:true})
     let timer, queue = Promise.resolve(), changedAsset=false
     watcher.on('all',(event,file) => {
-      changedAsset ||= !file.toLowerCase().endsWith('.md')
+      changedAsset ||= !file.toLowerCase().endsWith('.md') || file.split(path.sep).includes('.config')
       clearTimeout(timer)
       timer = setTimeout(() => {
         const reloadAsset=changedAsset

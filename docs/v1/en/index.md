@@ -1,12 +1,14 @@
 ---
-tags: [Guide]
 title: Mica Docs 0.1 Handbook
-description: A quick reference for the first release.
+description: Read the archived English edition and switch back to the current manual.
+group: Guide
+tags: [Guide]
 ---
-## Writing pages
 
-Write the home page in `docs/index.md`. Run `mica-docs dev` to preview the site, then `mica-docs build` to publish static HTML.
+## Edit the archive
 
-## Component documentation
+Write archived English pages under `docs/v1/en/`. For example, this index is published at `/v1/en/index.html`. Use second-level headings to give each procedure a stable place in the outline.
 
-Use Markdown headings for sections and the `demo`, `api`, and `a11y` containers for examples, API tables, and accessibility notes.
+## Build and navigate
+
+Build the complete project and deploy the version directories alongside shared assets. Use the version selector to return to the current English page. When a translation is missing, the selector takes you to the destination edition’s index.
