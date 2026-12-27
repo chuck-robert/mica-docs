@@ -1,8 +1,8 @@
 // Only negotiate at the root. Explicit locale/version URLs stay shareable.
-export function landing(config,cookie='',accept='') {
+export function preferredLocale(config,cookie='',accept='') {
   const saved = /(?:^|;\s*)mica-docs-locale=([\w.-]+)/.exec(cookie)?.[1]
   let locale = config.locales.find(l=>l.id===saved)?.id
-  if (!locale && config.defaultLocale==='system') {
+  if (!locale && config.defaultLocale==='auto') {
     const langs = accept.split(',').map(item=>{
       const [lang,weight='q=1']=item.trim().split(';')
       return {lang:lang.toLowerCase(),q:Number(weight.replace(/\s*q=/,''))}
@@ -13,7 +13,12 @@ export function landing(config,cookie='',accept='') {
       if (locale) break
     }
   }
-  const scope=config.scopes.find(s=>s.edition===config.defaultVersion && s.locale===(locale || config.fallbackLocale))
+  return locale || config.fallbackLocale
+}
+
+export function landing(config,cookie='',accept='') {
+  const locale=preferredLocale(config,cookie,accept)
+  const scope=config.scopes.find(s=>s.edition===config.defaultVersion && s.locale===locale)
   return config.base+scope.prefix+(scope.prefix ? 'index.html' : 'introduction.html')
 }
 

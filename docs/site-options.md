@@ -11,11 +11,13 @@ tags: [站点设置]
 export default {
   locales: [{id:'zh-CN', dir:'.'}, {id:'en', dir:'en', label:'English'}],
   versions: [{id:'current', dir:'.'}, {id:'v1', dir:'v1'}],
-  defaultVersion:'current', defaultLocale:'system', fallbackLocale:'zh-CN'
+  defaultVersion:'current', defaultLocale:'auto', fallbackLocale:'zh-CN'
 }
 ~~~
 
 源目录依次拼接版本与语言目录，四个入口分别位于 `docs/index.md`、`docs/en/index.md`、`docs/v1/index.md` 和 `docs/v1/en/index.md`。默认组合使用根路径，其他组合输出到相应前缀。打开明确指定的语言链接会进入该语言；从首页进入手册时会参考已保存的语言、浏览器偏好及回退语言。
+
+默认的 `defaultLocale: 'auto'` 先采用读者手动选择，再按浏览器语言偏好匹配可用译本，最后选用 `fallbackLocale`。例如浏览器为 en-GB、站点提供 en，首页的「阅读文档」会进入英文手册。在语言菜单选择「跟随浏览器」可以重置手动选择。要为新读者指定固定语言，将 `defaultLocale` 设为已配置的语言 ID，例如 `'zh-CN'`。旧配置值 `'system'` 仍可使用。
 
 ## 让同一篇文章能够切换
 

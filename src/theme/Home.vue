@@ -12,7 +12,7 @@ const start = ref(pages.find(p=>p.home && p.locale===site.fallbackLocale && p.ed
 onMounted(()=>{
     let locale=''
     try {locale=localStorage.getItem('mica-docs-locale') || ''} catch {}
-    const path = landing(site,'mica-docs-locale='+locale,navigator.languages.join(','))
+    const path = landing(site,locale?'mica-docs-locale='+locale:document.cookie,(navigator.languages?.length?navigator.languages:[navigator.language]).join(','))
     start.value='/'+path.slice(site.base.length)
 });
 const guide = computed(()=>pages.find(p=>p.key==='quick-start.md' && p.locale===pages.find(p=>p.path===start.value)?.locale && p.edition===site.defaultVersion)?.path || start.value);

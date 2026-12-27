@@ -4,7 +4,7 @@ export default {
   site: process.env.SITE_URL || 'http://localhost:4173',
   base: '/',
   home: { description: '用 Markdown 编写组件指南、图解和交互示例，一次构建即可发布静态文档站。' },
-  defaultLocale: 'zh-CN',
+  defaultLocale: 'auto',
   fallbackLocale: 'zh-CN',
   locales: [{ id: 'zh-CN', label: '简体中文', dir: '.' }, { id: 'en', label: 'English', dir: 'en' }],
   versions: [{ id: 'current', label: '最新版', dir: '.' }, { id: 'v1', label: '0.1 快照', dir: 'v1' }],

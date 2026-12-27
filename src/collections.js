@@ -16,7 +16,8 @@ function choices(entries, fallback) {
 export function collections(c) {
   c.locales = choices(c.locales,{id:c.lang,dir:'.'})
   c.versions = choices(c.versions,{id:'current',label:c.version || '当前版',dir:'.'})
-  const fallback = c.defaultLocale === 'system' ? c.fallbackLocale : c.defaultLocale
+  if(c.defaultLocale==null || c.defaultLocale==='system') c.defaultLocale='auto'
+  const fallback = c.defaultLocale === 'auto' ? c.fallbackLocale : c.defaultLocale
   c.fallbackLocale = fallback ?? c.locales[0].id
   c.defaultVersion ??= c.versions[0].id
   if (!c.locales.some(l=>l.id===c.fallbackLocale) || !c.versions.some(v=>v.id===c.defaultVersion)) throw Error('默认语言或版本需要对应已配置的目录')
