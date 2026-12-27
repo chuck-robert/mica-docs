@@ -297,7 +297,7 @@ defineExpose({
 </script>
 
 <template>
-    <Teleport to="body">
+    <Teleport to="#mica-overlays">
         <div v-if="open" class="mica-window-layer">
             <slot
                 v-if="minimized"

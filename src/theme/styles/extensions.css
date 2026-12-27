@@ -7,3 +7,9 @@
 .shiki .line:is(.highlighted,.diff){display:inline-block;min-width:100%;background:#698bcf24}.shiki .line.diff.add{background:#40a56a2b;border-left:3px solid #40a56a}.shiki .line.diff.remove,.shiki .line.highlighted.error{background:#d05a5826;border-left:3px solid #d05a58}.shiki .line.highlighted.warning{background:#d39a2929;border-left:3px solid #d39a29}
 .shiki.has-focused .line:not(.focused){opacity:.45}.shiki.has-focused:hover .line{opacity:1}
 .md-note-important{border-inline-start:3px solid #8964bf}
+
+.md-card-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:14px;margin:18px 0 32px;counter-reset:feature}
+.md-card-grid .md-feature-card{min-width:0;margin:0;padding:20px 22px;counter-increment:feature}
+.md-card-grid .md-feature-card::before{content:counter(feature,decimal-leading-zero);font:12px var(--font-mono);color:var(--accent)}
+.md-feature-card h3{margin:12px 0 8px;font-size:17px}
+.md-feature-card .md-prose p{margin:0;color:var(--ink-2);font-size:14px;line-height:1.65}

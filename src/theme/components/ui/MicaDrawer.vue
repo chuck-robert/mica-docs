@@ -55,7 +55,7 @@ useOverlay(overlayRef, open, {
 </script>
 
 <template>
-    <Teleport to="body">
+    <Teleport to="#mica-overlays">
         <div
             ref="overlayRef"
             class="drawer-backdrop"

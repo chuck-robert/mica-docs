@@ -1,3 +1,4 @@
+import MicaCard from './components/ui/MicaCard.vue'
 import MicaTabs from './components/ui/MicaTabs.vue'
 import { h } from 'vue'
 import MicaIcon from './components/ui/MicaIcon.vue'
@@ -43,6 +44,10 @@ function blockContent(block,demos) {
       return block.type === 'example' ? h(DocsExample,props,{default:preview}) : h(DocsDemo,null,{preview,code:()=>h(DocsCode,props)})
     }
     case 'container': {
+      if(block.kind==='cards') return h('div',{class:'md-card-grid'},children())
+      if(block.kind==='card') return h(MicaCard,{class:'md-feature-card'},{
+        default:()=>[block.title && h('h3',block.title),...children()]
+      })
       if(block.kind==='code-group') {
         const tabs=block.children.filter(child=>child.type==='code')
         return h(MicaTabs,{ariaLabel:'代码文件',items:tabs.map((child,i)=>({id:'code'+i,label:child.title || child.language}))},Object.fromEntries(tabs.map((child,i)=>['code'+i,()=>renderBlock(child,demos)])))

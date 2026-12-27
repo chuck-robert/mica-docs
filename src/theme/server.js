@@ -5,6 +5,6 @@ export async function render(path) {
   await router.push(path)
   await router.isReady()
   const context = {}
-  return {html:await renderToString(app,context),teleports:context.teleports?.body || ''}
+  return {html:await renderToString(app,context),teleports:context.teleports?.['#mica-overlays'] || '',bodyTeleports:context.teleports?.body || ''}
 }
 

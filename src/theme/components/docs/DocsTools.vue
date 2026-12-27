@@ -21,7 +21,7 @@ function select(locale,edition,remember=false) {
   open.value=false
   router.push(counterpart(current.value,locale,edition).path)
 }
-watch(()=>current.value.id,()=>open.value=false)
+watch(()=>current.value?.id,()=>open.value=false)
 </script>
 <template>
   <div v-if="(desktop && site.mergeMenus) || site.versions.length>1 || site.locales.length>1 || site.menu.length || site.regions.menu?.html" class="docs-tools" v-region="'menu'">

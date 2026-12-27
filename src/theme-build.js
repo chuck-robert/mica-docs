@@ -114,14 +114,14 @@ export async function renderSite(c,pages,demos,write) {
         write(page.dest,'<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0;url='+href+'"><link rel="canonical" href="'+escape(new URL(c.base+'introduction.html',c.site).href)+'"><a href="'+href+'">打开文档</a>')
         continue
       }
-      const {html,teleports}=rendered[i]
+      const {html,teleports,bodyTeleports}=rendered[i]
       const favicon=!c.logo || ['jelly','ink','prism','folio'].includes(c.logo)?c.base+'_mica/brand/'+(c.logo || 'jelly')+'.svg':/^(https?:|\/\/)/.test(c.logo)?c.logo:c.base+c.logo.replace(/^\//,'')
       const og = Object.entries(openGraph(page,c)).map(([name,value])=>'<meta property="'+name+'" content="'+escape(value)+'">').join('\n')
       write(page.dest,`<!doctype html>
 <html class="${page.system?'':'docs-html'}" lang="${escape(page.locale)}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>${escape(page.path==='/'?page.title:page.title+' · '+c.title)}</title><meta name="description" content="${escape(page.description)}">
 ${page.dest==='404.html' ? '<meta name="robots" content="noindex">' : ''}${og}<link rel="icon" href="${escape(favicon)}"><link rel="alternate" type="application/rss+xml" title="RSS" href="${escape(c.base)}rss.xml"><link rel="canonical" href="${escape(page.canonical)}">${css}${overrides}<script type="importmap">${importMap}</script><script type="module" src="${escape(c.base+script)}"></script></head>
-<body class="${page.system?'':'docs-body'}"><div id="app">${outgoingLinks(html,c.site,c.imageMap,page.canonical)}</div>${teleports}</body></html>`)
+<body class="${page.system?'':'docs-body'}"><div id="app">${outgoingLinks(html,c.site,c.imageMap,page.canonical)}</div><div id="mica-overlays">${teleports}</div>${bodyTeleports}</body></html>`)
     }
   } finally { fs.rmSync(dir,{recursive:true,force:true}) }
 }

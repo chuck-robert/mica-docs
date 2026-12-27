@@ -2,14 +2,15 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import http from 'node:http'
+import os from 'node:os'
 import { watch } from 'chokidar'
 import { build, settings, shipped } from '../src/build.js'
 
 const color=(n,s)=>(process.stdout.isTTY || process.env.FORCE_COLOR) && !('NO_COLOR' in process.env)?'\x1b['+n+'m'+s+'\x1b[0m':s
 const heading=color('1;36','◈ Mica Docs')
-async function compile(root) {
+async function compile(root, outputDir) {
   const start = performance.now()
-  const result = await build(root)
+  const result = await build(root, outputDir)
   console.log(heading+'  '+color('32','✓ 构建完成')+'  '+result.count+' 页  ·  '+((performance.now()-start)/1000).toFixed(2)+' s\n  输出  '+result.config.outDir)
   return result
 }
@@ -33,7 +34,16 @@ async function main() {
     if (!['help','--help','-h'].includes(command)) process.exitCode = 1
     return
   }
-  let c = command === 'dev' ? (await compile(root)).config : await settings(root)
+  // A running dev server owns its module graph. Production builds and other
+  // sessions must never replace the files behind its import map.
+  const previewRoot = command === 'dev' ? fs.mkdtempSync(path.join(os.tmpdir(),'mica-dev-')) : null
+  if(previewRoot) {
+    process.once('exit',()=>fs.rmSync(previewRoot,{recursive:true,force:true,maxRetries:3}))
+    process.once('SIGINT',()=>process.exit(130))
+    process.once('SIGTERM',()=>process.exit(143))
+  }
+  const first = previewRoot && path.join(previewRoot,'a')
+  let c = previewRoot ? (await compile(root,first)).config : await settings(root)
   if (!fs.existsSync(path.join(c.outDir,'index.html'))) throw Error('请先运行 mica-docs build')
   const port = args.includes('--port') ? Number(args[args.indexOf('--port')+1]) : command === 'dev' ? 5173 : 4173
   const types = {html:'text/html; charset=utf-8',css:'text/css',js:'text/javascript',svg:'image/svg+xml',json:'application/json',xml:'application/xml',txt:'text/plain; charset=utf-8',png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',gif:'image/gif',webp:'image/webp',woff2:'font/woff2'}
@@ -99,7 +109,8 @@ async function main() {
         queue = queue.then(async () => {
           const start=performance.now()
           broadcast('building',true)
-          const next = (await build(root)).config
+          const nextDir = c.outDir===first ? path.join(previewRoot,'b') : first
+          const next = (await build(root,nextDir)).config
           const ms=Math.round(performance.now()-start)
           const blocks=Object.entries(next.live.imports).filter(([k,v])=>k.startsWith('mica:blocks-') && c.live.imports[k]!==v).map(([k,v])=>[Number(k.slice('mica:blocks-'.length)),v])
           broadcast('built',{ms,blocks,catalog:next.live.imports['mica:catalog'],reload:reloadAsset || c.live.shape!==next.live.shape || c.base!==next.base})

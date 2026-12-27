@@ -23,13 +23,14 @@ const read = file => fs.readFileSync(file, 'utf8')
 const within = (dir, file) => file === dir || file.startsWith(dir + path.sep)
 const overlap = (a,b) => within(a,b) || within(b,a)
 
-export async function settings(root) {
+export async function settings(root, outputDir) {
   const file = path.join(root, 'mica.config.mjs')
   const custom = exists(file) ? (await import(pathToFileURL(file).href + '?v=' + fs.statSync(file).mtimeMs)).default : {}
   const config = { title: 'Mica Docs', lang: 'zh-CN', site: 'http://localhost:4173', base: '/', srcDir: 'docs', outDir: 'dist', publicDir: 'public', accent: null, tocDepth: 3, ...custom }
   if (!/^\/(?!\/)(?:[\w.-]+\/)*$/.test(config.base) || config.base.split('/').some(x => ['.','..'].includes(x))) throw Error('base 应为 / 或 /子目录/（英文路径）')
   if (!/^https?:$/.test(new URL(config.site).protocol)) throw Error('site 需要 HTTP(S) 网址')
   if (config.accent && !/^#(?:[\da-f]{3}|[\da-f]{6})$/i.test(config.accent)) throw Error('accent 需要十六进制颜色')
+  if(outputDir) config.outDir=outputDir
   for (const key of ['srcDir','outDir','publicDir']) config[key] = path.resolve(root, config[key])
   if (within(config.outDir, root) || overlap(config.srcDir, config.outDir) || overlap(config.publicDir, config.outDir)) throw Error('输出目录与输入目录重叠')
   if (config.theme && !['system','light','dark'].includes(config.theme)) throw Error('theme 应为 system、light 或 dark')
@@ -113,8 +114,8 @@ async function publishIntoDirectory(stage,out,backup) {
   }
 }
 
-export async function build(root) {
-  const c = await settings(root)
+export async function build(root, outputDir) {
+  const c = await settings(root, outputDir)
   const pages = [], assets = [], demos = []
   const roots = new Set(c.scopes.map(s=>s.dir))
   const documents = new Map(), sources=new Map()

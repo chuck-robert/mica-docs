@@ -23,7 +23,7 @@ export function markdown(config) {
   md.use(alerts,{titles:{note:'注意',tip:'提示',important:'重要',warning:'警告',caution:'小心'}})
   media(md, config)
   md.use(bareTasks)
-  for (const name of ['raw','code-group','important','tag-index','gallery','demo','example','playground','api','a11y','tip','info','danger','warning','details']) md.use(container,name)
+  for (const name of ['cards','card','raw','code-group','important','tag-index','gallery','demo','example','playground','api','a11y','tip','info','danger','warning','details']) md.use(container,name)
   md.core.ruler.push('mica-page', state => {
     const ids = new Set()
     for (const [i, token] of state.tokens.entries()) {

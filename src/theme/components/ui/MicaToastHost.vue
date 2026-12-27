@@ -6,7 +6,7 @@ const { toasts } = useToast();
 </script>
 
 <template>
-    <Teleport to="body">
+    <Teleport to="#mica-overlays">
         <div class="toast-region" aria-live="polite" aria-atomic="false">
             <div
                 v-for="toast in toasts"
