@@ -135,9 +135,10 @@ onBeforeUnmount(() => {
                     aria-hidden="true"
                 ></span>
                 <div v-for="group in docsGroups" :key="group.label" class="nav-group">
-                    <span v-if="group.label" class="nav-label">{{ group.label }}</span>
+                    <RouterLink v-if="group.landing" :to="group.landing.path" class="nav-label docs-group-link"
+                        active-class="is-active" @click="mobileNavOpen = false">{{ group.label }}</RouterLink>
                     <RouterLink
-                        v-for="item in group.items"
+                        v-for="item in group.items.filter(page => page !== group.landing)"
                         :key="item.id"
                         v-ripple
                         :to="item.path"

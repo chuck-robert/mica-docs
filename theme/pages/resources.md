@@ -12,4 +12,4 @@ description: 按任务查找手册中的示例。
 
 ## 配置文档站
 
-从[区域配置](/regions.md)选择你要修改的界面位置。样式与特殊页查阅[主题指南](/extensions.md)，编译阶段的语法和元数据处理查阅[插件 API](/plugin-api.md)。
+从[区域配置](/regions.md)选择你要修改的界面位置。样式与特殊页查阅[主题指南](/extensions.md)，编译阶段的语法和元数据处理查阅[插件开发指南](/plugin-guide.md)。

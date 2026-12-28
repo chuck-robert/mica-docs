@@ -7,14 +7,14 @@ import DocsShell from './components/docs/DocsShell.vue'
 import MicaIconSprite from './components/ui/MicaIconSprite.vue'
 import MicaToastHost from './components/ui/MicaToastHost.vue'
 const route=useRoute()
-const {current,ordered} = useLibrary()
+const {current,groups} = useLibrary()
 const breadcrumb = computed(()=> {
   const page = current.value
-  const home = ordered.value.find(p=>p.home)
-  const group = ordered.value.filter(p=>p.group===page.group)
-  const landing = group.find(p=>p.category) || group[0]
-  const href = p=>site.base+p.route
-  return [{label:page.locale.startsWith('en')?'Home':'首页',href:site.base},{label:page.locale.startsWith('en')?'Docs':'文档',href:href(home)},...(page.group?[{label:page.group,href:href(landing)}]:[]),{label:page.title}]
+  const category=groups.value.find(group=>group.label===page.group)?.landing
+  const crumbs=[]
+  if(category && category.id!==page.id) crumbs.push({label:page.group,href:site.base+category.route})
+  crumbs.push({label:page.title})
+  return crumbs
 })
 </script>
 <template>

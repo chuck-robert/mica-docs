@@ -17,7 +17,7 @@ tags: [入门]
 | 编写可操作的组件示例 | [在线调试](playground.md) → [图标目录](icons.md) → [公式与表情](media.md) |
 | 修改站点外观和菜单 | [区域配置](regions.md) → [主题与特殊页](extensions.md) |
 | 维护多个版本或语言 | [内容目录与版本切换](site-options.md) |
-| 开发自己的写作语法 | [插件 API 与完整示例](plugin-api.md) |
+| 开发自己的写作语法 | [插件开发指南](plugin-guide.md) |
 | 准备上线 | [图片、图库和分享](publishing.md) → [部署配置](configuration.md) |
 
 ## 文件从哪里来

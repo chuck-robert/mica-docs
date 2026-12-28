@@ -1,4 +1,5 @@
 import fs from 'node:fs'
+import {createHash} from 'node:crypto'
 import path from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { createRequire } from 'node:module'
@@ -211,6 +212,20 @@ export async function build(root, outputDir) {
       keys.add(p.key)
       if (p.category && (!p.group || categories.has(p.group))) throw Error('分类首页缺少分组或重复：'+p.dest)
       if (p.category) categories.add(p.group)
+    }
+    for(const group of new Set(list.map(p=>p.group).filter(Boolean))) {
+      if(categories.has(group)) continue
+      const hash=createHash('sha256').update(group).digest('hex').slice(0,12)
+      const dest=scope.prefix+'categories/'+hash+'.html'
+      if(destinations.has(dest.toLowerCase())) throw Error('分类列表路径冲突 '+dest)
+      destinations.set(dest.toLowerCase(),group)
+      pages.push({
+        id:dest,dest,route:dest,path:'/'+dest,key:'__category__/'+group,
+        locale:scope.locale,edition:scope.edition,group,title:group,
+        category:true,autoCategory:true,special:true,home:false,icon:'i-grid',
+        description:'',tags:[],sections:[],blocks:[],passages:[],order:Number.MAX_SAFE_INTEGER,
+        canonical:new URL(c.base+dest,c.site).href,shareImage:new URL(c.base+'_mica/share.png',c.site).href
+      })
     }
   }
   pages.sort((a,b) => a.order-b.order || a.route.localeCompare(b.route))

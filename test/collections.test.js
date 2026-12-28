@@ -23,13 +23,21 @@ test('language/version partitions, flat routes, category fallback, metadata and 
   put('docs/en/overview.md','---\ntype: category\ngroup: Guides\n---\n# Overview')
   put('docs/v1/guide.md','---\ngroup: History\n---\n# Old guide')
   const result = await build(root)
-  assert.equal(result.count,7)
+  assert.equal(result.count,8)
   const read=file=>fs.readFileSync(path.join(root,'dist',file),'utf8')
   const page=read('en/page.html')
   for (const expected of ['lang="en"','/book/en/guide/sample.svg','/book/en/index.html#top','/book/en/overview.html','2020-03-01','color:#abc']) assert.ok(page.includes(expected),expected)
   assert.ok(!page.includes('class="docs-pagination"'))
+  const sidebar=page.match(/<nav[^>]*aria-label="文档目录"[^>]*>([\s\S]*?)<\/nav>/)[1]
+  assert.equal(sidebar.split('href="/book/en/overview.html"').length-1,1)
+  assert.match(sidebar,/<a\b[^>]*href="\/book\/en\/overview.html"[^>]*>Guides<\/a>/)
   assert.match(read('en/overview.html'),/class="docs-category-list"[\s\S]*?href="\/book\/en\/page.html"/)
-  assert.match(read('v1/guide.html'),/class="breadcrumb docs-breadcrumb"[\s\S]*?href="\/book\/v1\/guide.html"/)
+  const crumb=read('v1/guide.html').match(/<nav class="breadcrumb docs-breadcrumb"[^>]*>([\s\S]*?)<\/nav>/)[1]
+  const category=crumb.match(/href="\/book\/(v1\/categories\/[^"]+\.html)"/)[1]
+  assert.doesNotMatch(crumb,/首页|文档<|<a[^>]*>Home</)
+  assert.match(read(category),/class="docs-category-list"[\s\S]*?href="\/book\/v1\/guide.html"/)
+  assert.ok(!read(category).includes('href="/book/en/page.html"'))
+  assert.equal(fs.existsSync(path.join(root,'dist/en/categories')),false)
   assert.equal(read('en/guide/sample.svg'),'<svg/>')
   put('docs/en/page.md','# Conflict')
   await assert.rejects(build(root),/重复输出.*guide[\\/]page.md.*page.md/)

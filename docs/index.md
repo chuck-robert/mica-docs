@@ -6,7 +6,7 @@ command: mica-docs init my-docs
 
 ## 选择你的起点
 
-[搭建第一个站点](quick-start.md) · [编写组件示例](writing.md) · [定制首页和菜单](regions.md) · [开发 Markdown 插件](plugin-api.md)
+[搭建第一个站点](quick-start.md) · [编写组件示例](writing.md) · [定制首页和菜单](regions.md) · [开发 Markdown 插件](plugin-guide.md)
 
 ## 简单，但不简陋
 

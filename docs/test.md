@@ -23,4 +23,4 @@ tags: [编写文档]
 
 > 修改正文后，检查搜索定位是否仍然正确。
 
-按 :key[Esc] 退出搜索。查看[插件接口](plugin-api.md)了解键帽如何生成。
+按 :key[Esc] 退出搜索。查看[自定义 Markdown 规则](plugin-markdown.md)了解键帽如何生成。

@@ -25,7 +25,7 @@ npm run preview
 
 `docs/.config/` 中的 `home.md`、`header.md`、`footer.md`、`menu.md`、`404.md` 分别设置对应区域。可以用 Markdown 写内容，并添加 `js mica:mount` 围栏实现动画与交互。[区域接口与示例](docs/regions.md)
 
-把默认导出的 ES 模块放在 `docs/.plugins/` 即可加载。可注册 Markdown-it 规则、异步转换源文或为特定语言补充 frontmatter。[插件接口与示例](docs/plugin-api.md)
+把默认导出的 ES 模块放在 `docs/.plugins/` 即可加载。可注册 Markdown-it 规则、异步转换源文或为特定语言补充 frontmatter。阅读[插件开发指南](docs/plugin-guide.md)和[插件 API](docs/plugin-api.md)。
 
 ## 首页与源码
 

@@ -38,4 +38,4 @@ export default { specialPages: { about: false, tags: true, home: true } }
 
 ## 选择扩展位置
 
-改颜色和布局用主题 CSS，改文案或动画用[区域文件](regions.md)，为所有 Markdown 文章增加语法或派生元数据用[插件接口](plugin-api.md)。
+改颜色和布局用主题 CSS，改文案或动画用[区域文件](regions.md)，为所有 Markdown 文章增加语法或派生元数据用[插件开发指南](plugin-guide.md)。

@@ -15,7 +15,10 @@ export function useLibrary() {
   const current = computed(()=>getDocsPage(route.name))
   const groups = computed(()=>{
     const list = scopePages(current.value.locale,current.value.edition)
-    return [...new Set(list.map(p=>p.group))].map(label=>({label,items:list.filter(p=>p.group===label)}))
+    return [...new Set(list.map(p=>p.group))].map(label=>({
+      label,landing:list.find(p=>p.group===label && p.category),
+      items:list.filter(p=>p.group===label && !p.autoCategory)
+    }))
   })
   const ordered = computed(()=>groups.value.flatMap(g=>g.items))
   const searches = computed(()=>ordered.value.flatMap(page=>[
