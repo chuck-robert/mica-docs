@@ -8,12 +8,13 @@ order: 5.7
 
 ## 准备一个能运行的项目
 
-需要 Node.js 22.12 或更高版本。先完成[快速开始](quick-start.md)的初始化，并让开发服务正常运行。没有现成项目时，在空目录执行：
+需要 Node.js 22.12 或更高版本。先完成[快速开始](quick-start.md)的初始化，并让开发服务正常运行。没有现成项目时，在空目录执行；向导第一项语言询问中输入 `2` 选择简体中文，其余直接回车使用默认值：
 
 ~~~sh
-mica-docs init my-docs
+npx @stearsoft/mica-docs init my-docs
 cd my-docs
-mica-docs dev
+npm install
+npm run docs:dev
 ~~~
 
 打开终端打印的地址。后面每一步保存文件后，开发服务都会自动重建；终端显示「已更新」即表示重建完成。
@@ -61,7 +62,7 @@ group: 入门
 ```
 ~~~~
 
-打开开发服务地址中的 `/keys.html`，页面上应出现键帽，而另外两处仍是等宽字体的原文。开发服务只重新构建临时目录；要在磁盘上检查结果，运行 `mica-docs build` 后打开 `dist/keys.html`，在生成的 HTML 中查找：
+打开开发服务地址中的 `/keys.html`，页面上应出现键帽，而另外两处仍是等宽字体的原文。开发服务只重新构建临时目录；要在磁盘上检查结果，运行 `npm run docs:build` 后打开 `dist/keys.html`，在生成的 HTML 中查找：
 
 | 位置 | 期望结果 |
 | --- | --- |
@@ -81,7 +82,7 @@ group: 入门
 | --- | --- |
 | 键帽完全没出现 | 文件不在 `srcDir/.plugins/` 第一层、文件名以点开头、扩展名不是 `.js`/`.mjs`，或没有默认导出对象 |
 | 只有段落生效、代码也被渲染 | 规则没有正确注册或把 `silent` 当成文本处理；对照上面三个位置逐一检查 |
-| 修改插件后页面没有更新 | 确认正在运行 `mica-docs dev`；`mica-docs build` 只构建一次，需要手动重跑 |
+| 修改插件后页面没有更新 | 确认正在运行 `npm run docs:dev`；`npm run docs:build` 只构建一次，需要手动重跑 |
 | 报错 `xxx.markdown 需要是函数` | 导出对象的字段拼写或类型错误，见[调试与分发](plugin-debug.md#errors) |
 | 报错 `xxx.transform 必须返回字符串` | `transform` 返回了字符串以外的值；不需要修改时返回 `undefined`，异步时用 `async` 函数 |
 

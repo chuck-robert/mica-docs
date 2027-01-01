@@ -24,7 +24,7 @@ export default {
 }
 ~~~
 
-`sidebarBrand: false` 会收起整个品牌区。填写 `icon`、`name` 或 `version` 可覆盖对应值；未指定版本时随手册版本切换。
+`sidebarBrand: false` 会收起整个品牌区。填写 `icon`、`name` 或 `version` 可覆盖对应值；未指定版本时随手册版本切换。站点配置的 `icon` 用于页面默认图标，图片路径还会作为标志和浏览器标签页图标的回退，详见[图标目录](icons.md)。
 
 ## 提供或覆盖一个特殊页
 

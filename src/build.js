@@ -16,6 +16,8 @@ import {readRegions} from './regions.js'
 import {expandImports} from './import-content.js'
 import {highlightBlocks} from './code-block.js'
 import { sprite } from './media.js'
+import { iconSources } from './iconSources.js'
+import { isBuiltInIcon, isImageIcon } from './icons.js'
 
 const require = createRequire(import.meta.url)
 export const shipped = name => fileURLToPath(new URL(name, import.meta.url))
@@ -23,14 +25,18 @@ const exists = fs.existsSync
 const read = file => fs.readFileSync(file, 'utf8')
 const within = (dir, file) => file === dir || file.startsWith(dir + path.sep)
 const overlap = (a,b) => within(a,b) || within(b,a)
+const iconIds = new Set(iconSources.map(icon => icon.id))
+const validIcon = value => typeof value === 'string' && (isBuiltInIcon(value) ? iconIds.has(value) : isImageIcon(value))
 
-export async function settings(root, outputDir) {
-  const file = path.join(root, 'mica.config.mjs')
+export async function settings(root, outputDir, configFile) {
+  const file = configFile ? path.resolve(root, configFile) : path.join(root, 'mica.config.mjs')
+  if (configFile && !exists(file)) throw Error('找不到配置文件 '+file)
   const custom = exists(file) ? (await import(pathToFileURL(file).href + '?v=' + fs.statSync(file).mtimeMs)).default : {}
   const config = { title: 'Mica Docs', lang: 'zh-CN', site: 'http://localhost:4173', base: '/', srcDir: 'docs', outDir: 'dist', publicDir: 'public', accent: null, tocDepth: 3, ...custom }
   if (!/^\/(?!\/)(?:[\w.-]+\/)*$/.test(config.base) || config.base.split('/').some(x => ['.','..'].includes(x))) throw Error('base 应为 / 或 /子目录/（英文路径）')
   if (!/^https?:$/.test(new URL(config.site).protocol)) throw Error('site 需要 HTTP(S) 网址')
   if (config.accent && !/^#(?:[\da-f]{3}|[\da-f]{6})$/i.test(config.accent)) throw Error('accent 需要十六进制颜色')
+  if (config.icon !== undefined && !validIcon(config.icon)) throw Error('icon 需要是内置图标名称或图片路径：'+config.icon)
   if(outputDir) config.outDir=outputDir
   for (const key of ['srcDir','outDir','publicDir']) config[key] = path.resolve(root, config[key])
   if (within(config.outDir, root) || overlap(config.srcDir, config.outDir) || overlap(config.publicDir, config.outDir)) throw Error('输出目录与输入目录重叠')
@@ -115,8 +121,8 @@ async function publishIntoDirectory(stage,out,backup) {
   }
 }
 
-export async function build(root, outputDir) {
-  const c = await settings(root, outputDir)
+export async function build(root, outputDir, configFile) {
+  const c = await settings(root, outputDir, configFile)
   const pages = [], assets = [], demos = []
   const roots = new Set(c.scopes.map(s=>s.dir))
   const documents = new Map(), sources=new Map()
@@ -184,6 +190,8 @@ export async function build(root, outputDir) {
         const cover = images.url(contentUrl(meta.cover,env,c,true))
         const sharing = images.url(contentUrl(meta.ogImage || c.ogImage,env,c,true)) || cover || c.base+'_mica/share.png'
         const sections = env.headings.filter(h=>h.level>=2 && h.level<=c.tocDepth).map(h=>({id:h.id,label:h.title}))
+        const icon = meta.icon || c.icon || 'i-layers'
+        if (!validIcon(icon)) throw Error('未知 Mica 图标 '+icon)
         pages.push({
           minutes:Math.max(1,Math.ceil(((body.match(/\p{Script=Han}/gu)||[]).length+(body.replace(/\p{Script=Han}/gu,' ').match(/[\p{L}\p{N}_]+/gu)||[]).length)/250)),
           special,showSource,headingId:hasTitle?env.headings[0].id:null,id:dest, path:'/'+route, dest, route, title, blocks, sections,
@@ -191,7 +199,7 @@ export async function build(root, outputDir) {
           locale:scope.locale,edition:scope.edition,key:meta.key ?? (separateIntro && file==='introduction.md'?'index.md':file),home:file===(separateIntro?'introduction.md':'index.md'),category:meta.type==='category',
           color:pageColor(meta.iconColor ?? c.iconColor,meta.key ?? file),updatedAt:updated(full,meta.updatedAt),
           cover,shareImage:new URL(sharing,c.site).href,passages,coverAlt:meta.coverAlt || '',
-          icon:meta.icon || 'i-layers', version:scope.edition===c.defaultVersion ? c.version || '' : scope.edition.replace(/^v/i,''), status:meta.status, statusVariant:meta.statusVariant,
+          icon, version:scope.edition===c.defaultVersion ? c.version || '' : scope.edition.replace(/^v/i,''), status:meta.status, statusVariant:meta.statusVariant,
           description:meta.description || '',group:meta.group ?? (special?'特殊页面':''),order:Number(meta.order ?? 100),
           canonical:new URL(c.base+route,c.site).href
         })

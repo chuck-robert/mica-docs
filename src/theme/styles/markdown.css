@@ -80,6 +80,23 @@
   margin-left: 0
 }
 
+.docs-theme-cycle {
+  min-height: 30px;
+  height: 30px;
+  padding: 0 9px;
+  border-color: transparent;
+  background: transparent;
+  color: var(--ink-2);
+  font-size: 12px;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none
+}
+
+.docs-theme-cycle:hover {
+  color: var(--accent);
+  background: rgba(var(--accent-rgb), .08)
+}
+
 .docs-crumb-row .dropdown>.btn {
   min-height: 30px;
   height: 30px;
@@ -126,19 +143,56 @@
 
 .docs-menu-tree {
   list-style: none;
-  padding-left: 12px
+  margin: 0;
+  padding-left: 0
 }
 
 .docs-menu-tree a,
-.docs-menu-tree summary {
-  display: block;
+.docs-menu-group {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
   color: inherit;
   padding: 6px 10px;
-  font-size: 13px
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  font: inherit;
+  font-size: 13px;
+  line-height: 1.4;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer
 }
 
-.docs-menu-tree details>summary::after {
-  content: ' ▾'
+.docs-menu-tree a:hover,
+.docs-menu-group:hover {
+  color: var(--accent);
+  background: rgba(var(--accent-rgb), .08)
+}
+
+.docs-menu-caret {
+  width: 13px;
+  height: 13px;
+  flex: none;
+  opacity: .55;
+  transition: transform .18s var(--ease)
+}
+
+.docs-menu-group[aria-expanded="true"] .docs-menu-caret {
+  transform: rotate(180deg)
+}
+
+.docs-menu-children {
+  overflow: hidden
+}
+
+.docs-menu-subtree {
+  margin: 2px 0 4px 10px;
+  padding-left: 10px;
+  border-left: 1px solid var(--line-soft)
 }
 
 .docs-cover {
@@ -397,6 +451,39 @@
 .menu-options .dropdown>.btn {
   width: 100%;
   justify-content: space-between
+}
+
+.menu-options.unmerged .dropdown>.btn,
+.menu-options.unmerged .popover-wrap>.btn {
+  border-color: transparent;
+  background: transparent;
+  color: var(--ink-2);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none
+}
+
+.menu-options.unmerged .dropdown>.btn:hover,
+.menu-options.unmerged .popover-wrap>.btn:hover {
+  color: var(--accent);
+  background: rgba(var(--accent-rgb), .08)
+}
+
+.docs-crumb-row .dropdown-menu,
+.docs-header-tools .popover,
+.docs-sidebar-tools .popover {
+  border-color: rgba(255, 255, 255, .72);
+  background: rgba(250, 251, 255, .72);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  backdrop-filter: blur(24px) saturate(160%)
+}
+
+html.docs-dark .docs-crumb-row .dropdown-menu,
+html.docs-dark .docs-header-tools .popover,
+html.docs-dark .docs-sidebar-tools .popover {
+  border-color: rgba(255, 255, 255, .12);
+  background: rgba(29, 31, 38, .72);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  backdrop-filter: blur(24px) saturate(160%)
 }
 
 .docs-header-tools .popover {

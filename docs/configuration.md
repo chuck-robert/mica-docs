@@ -19,6 +19,17 @@ export default {
 
 `site` 决定 canonical、Open Graph、RSS 和站点地图中的域名。`base` 决定资源和链接前缀，根目录用 `/`，子路径必须以斜线开头和结尾。源目录、公共目录和输出目录应分开。菜单、页头和页脚的写法见[区域配置](regions.md)。
 
+## 指定配置文件位置
+
+默认读取项目根目录的 `mica.config.mjs`。初始化时选择了其他配置目录，生成的 npm 脚本会自动带上 `--config`；手动运行时也可以指定文件或目录：
+
+~~~sh
+npx mica-docs dev --config config/mica.config.mjs
+npx mica-docs build --config config
+~~~
+
+`--config` 接受 `.mjs` 或 `.js` 文件路径，也接受目录（自动追加 `mica.config.mjs`）。配置里的 `srcDir`、`publicDir`、`outDir` 等相对路径仍以运行命令的项目目录为基准。显式指定的配置文件不存在时，构建会报错并给出路径。
+
 ## 构建后检查哪些文件
 
 | 文件 | 应检查的内容 |
@@ -31,7 +42,7 @@ export default {
 
 ## 验证一次子路径发布
 
-运行 `mica-docs build` 和 `mica-docs preview`。从终端给出的带前缀地址进入，直接刷新一篇深层文章，展开代码示例，再打开不存在的路径。上传整个输出目录到该前缀下。手动编辑源文件后重新构建，避免把修改只留在下次构建会替换的目录里。
+运行 `npm run docs:build` 和 `npm run docs:preview`。从终端给出的带前缀地址进入，直接刷新一篇深层文章，展开代码示例，再打开不存在的路径。上传整个输出目录到该前缀下。手动编辑源文件后重新构建，避免把修改只留在下次构建会替换的目录里。
 
 ## 常见问题
 

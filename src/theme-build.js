@@ -8,6 +8,7 @@ import { build as bundle, normalizePath } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import {outgoingLinks} from './html-links.js'
 import {openGraph} from './share-meta.js'
+import { isImageIcon } from './icons.js'
 import { escape } from './markdown.js'
 
 const theme = normalizePath(fileURLToPath(new URL('./theme/',import.meta.url))).replace(/\/$/,'')
@@ -26,7 +27,7 @@ function virtualPages(config,pages,demos,write) {
   const demoId = index => theme+'/.generated/demo-'+index+'.vue'
   demos.forEach((source,i)=>modules.set(demoId(i),source))
   const {title,base,locales,versions,defaultLocale,fallbackLocale,defaultVersion,theme:themeMode='system',menu=[],pagination=true}=config
-  const site = {title,base,logo:config.logo,specialPages:config.specialPages || {},sidebarBrand:config.sidebarBrand ?? {},mergeMenus:config.mergeMenus!==false,readingProgress:config.readingProgress!==false,readingTime:config.readingTime!==false,imageMap:config.imageMap,description:config.description,version:config.version || '0.3.0',home:config.home || {},scopes:config.scopes.map(({prefix,locale,edition})=>({prefix,locale,edition})),origin:config.site,locales,versions,defaultLocale,fallbackLocale,defaultVersion,theme:themeMode,menu,pagination}
+  const site = {title,base,logo:config.logo,icon:config.icon,specialPages:config.specialPages || {},sidebarBrand:config.sidebarBrand ?? {},mergeMenus:config.mergeMenus===true,readingProgress:config.readingProgress!==false,readingTime:config.readingTime!==false,imageMap:config.imageMap,description:config.description,version:config.version || '0.3.0',home:config.home || {},scopes:config.scopes.map(({prefix,locale,edition})=>({prefix,locale,edition})),origin:config.site,locales,versions,defaultLocale,fallbackLocale,defaultVersion,theme:themeMode,menu,pagination}
   site.regions=Object.fromEntries(Object.entries(config.regions).map(([name,{body,...options}])=>[name,options]))
   const hooks=Object.entries(config.regionScripts)
   hooks.forEach(([name,source])=>modules.set('virtual:mica-hook-'+name,source))
@@ -115,7 +116,8 @@ export async function renderSite(c,pages,demos,write) {
         continue
       }
       const {html,teleports,bodyTeleports}=rendered[i]
-      const favicon=!c.logo || ['jelly','ink','prism','folio'].includes(c.logo)?c.base+'_mica/brand/'+(c.logo || 'jelly')+'.svg':/^(https?:|\/\/)/.test(c.logo)?c.logo:c.base+c.logo.replace(/^\//,'')
+      const faviconChoice=c.logo || (isImageIcon(c.icon) ? c.icon : undefined)
+      const favicon=!faviconChoice || ['jelly','ink','prism','folio'].includes(faviconChoice)?c.base+'_mica/brand/'+(faviconChoice || 'jelly')+'.svg':/^(?:[a-z][\w+.-]*:|\/\/)/i.test(faviconChoice)?faviconChoice:c.base+faviconChoice.replace(/^\//,'')
       const og = Object.entries(openGraph(page,c)).map(([name,value])=>'<meta property="'+name+'" content="'+escape(value)+'">').join('\n')
       write(page.dest,`<!doctype html>
 <html class="${page.system?'':'docs-html'}" lang="${escape(page.locale)}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">

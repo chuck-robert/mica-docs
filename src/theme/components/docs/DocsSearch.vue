@@ -2,6 +2,8 @@
 import { computed, onBeforeUnmount, onMounted, ref, useId, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import MicaIcon from '@/components/ui/MicaIcon.vue';
+import { site } from 'virtual:mica-site';
+import { isImageIcon, iconSource } from '../../../icons.js';
 import { useLibrary } from '@/data/docsPages';
 
 const {searches,current} = useLibrary();
@@ -199,7 +201,8 @@ onBeforeUnmount(() => {
                 @mouseenter="activeIndex = index"
                 @click="selectResult(entry)"
             >
-                <MicaIcon :name="entry.icon" :style="{color:entry.color}" />
+                <img v-if="isImageIcon(entry.icon)" class="icon docs-page-icon" :src="iconSource(site,entry.icon)" alt="" :style="{color:entry.color}">
+                <MicaIcon v-else :name="entry.icon" :style="{color:entry.color}" />
                 <span class="docs-search-result-body">
                     <span class="docs-search-result-label">{{ entry.label }}</span>
                     <span class="docs-search-result-desc">{{ entry.description }}</span>

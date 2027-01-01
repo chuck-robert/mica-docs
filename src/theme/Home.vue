@@ -7,7 +7,7 @@ import {site,pages} from 'virtual:mica-site'
 import {brandLogo} from './brand'
 import HomeBody from 'virtual:mica-home-body'
 import {landing} from '../entry.js'
-const installCommand = computed(()=>site.home.command || 'mica-docs init my-docs');
+const installCommand = computed(()=>site.home.command || 'npx @stearsoft/mica-docs init');
 const start = ref(pages.find(p=>p.home && p.locale===site.fallbackLocale && p.edition===site.defaultVersion).path);
 onMounted(()=>{
     let locale=''

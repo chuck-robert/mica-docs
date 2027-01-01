@@ -80,7 +80,7 @@ export default {
 | `showSource` | 是否公开 Markdown 原文 | `true` |
 | `cover`、`icon`、`iconColor` | 封面、图标与颜色 | `'/covers/x.svg'`、`'i-gear'`、`'random'` |
 | `updatedAt` | 最后更新时间，需为有效日期 | `'2026-12-20'` |
-| `command` | 首页按钮显示的命令 | `'mica-docs dev'` |
+| `command` | 首页按钮显示的命令 | `'npm run docs:dev'` |
 
 `updatedAt` 设置后优先于 Git 提交时间和文件修改时间；日期无法解析时构建报错 `无效的 updatedAt 日期`。首页 `index.md` 的 `title`、`description` 和 `command` 也会成为首页字段；如果 `.config/home.md` 设置了站点区域，区域配置优先。
 

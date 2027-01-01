@@ -14,11 +14,32 @@ order: 4
 
 | 使用位置 | 示例 |
 | --- | --- |
+| 站点配置默认图标 | `icon: i-search` 或 `icon: '/icons/search.svg'` |
 | Markdown 正文 | `:icon[i-search]{color="#4263eb"}` |
 | 文章 frontmatter | `icon: i-search` 与 `iconColor: '#4263eb'` |
 | Vue 示例 | 从 `@stearsoft/mica-ui` 导入 `MicaIcon` 并传入 `name="i-search"` |
 
 图标旁应提供可理解的操作名称。只有图标的按钮需要设置 `aria-label`；正文图标可搭配文字。下面的表也是实际渲染预览。
+
+## 站点默认图标
+
+在 `mica.config.mjs` 中设置 `icon`，可以为没有在 frontmatter 写 `icon` 的页面指定默认图标；省略时使用内置的 `i-layers`：
+
+~~~js
+export default {
+  icon: 'i-gear'
+}
+~~~
+
+也可以指定图片路径或远程地址。图片放在 `public/` 下，路径从站点根引用：
+
+~~~js
+export default {
+  icon: '/icons/book.svg'
+}
+~~~
+
+图片会按 `base` 解析，在侧栏和搜索结果中显示为图片；页面自己的 frontmatter `icon` 优先于站点配置。使用图片路径作为 `icon` 且未设置 `logo` 时，站点标志和浏览器标签页图标也会回退到这张图片，`sidebarBrand.icon` 仍可单独覆盖标志。正文的 `:icon[...]` 短码仍只接受内置名称，自定义图片可使用 `:sticker[...]` 或原始 HTML。
 
 ## i- 系列
 

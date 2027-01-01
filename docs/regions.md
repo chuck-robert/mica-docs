@@ -14,7 +14,7 @@ tags: [站点设置]
 | `home.md` | `title`、`description`、`command` | 首页主视觉下方的文章块，支持示例和图库 |
 | `header.md` | `brand` 修改首页品牌文字，`onDocs: true` 在文章页头也显示正文 | 顶部导航链接 |
 | `footer.md` | `onDocs: true` 在文章末尾也显示 | 页脚链接、版权说明或订阅入口 |
-| `menu.md` | `mergeMenus` 和 `items` | 工具菜单中的补充文字与链接 |
+| `menu.md` | `mergeMenus`（默认 `false`）和 `items` | 工具菜单中的补充文字与链接 |
 | `404.md` | `title`、`label`、`search`、`empty`、`back` | 标题下方的找回说明 |
 
 ## 调整首页与页脚
@@ -38,7 +38,6 @@ command: npm run dev
 
 ~~~yaml
 ---
-mergeMenus: true
 items:
   - label: 作者工具
     children:
@@ -46,6 +45,8 @@ items:
       - { label: 查看首页, href: / }
 ---
 ~~~
+
+`mergeMenus` 默认为 `false`：文章页顶部直接显示主题切换按钮，点击即可在跟随系统、浅色和深色之间循环；语言、版本和这里的菜单项放在单独的工具菜单中。在 `menu.md` 的 frontmatter 或 `mica.config.mjs` 中设置 `mergeMenus: true`，它们会合并进同一个右上角菜单，此时主题从下拉菜单中选择。
 
 ## 根据构建环境计算字段
 

@@ -1,7 +1,7 @@
 ---
 title: Mica Docs
 description: 用 Markdown 讲清一个组件，让读者当场试用，再将同一份内容发布为静态手册。
-command: mica-docs init my-docs
+command: npx @stearsoft/mica-docs init
 ---
 
 ## 选择你的起点

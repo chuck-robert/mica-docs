@@ -1,9 +1,13 @@
 {
-  "name": "mica-docs",
-  "version": "0.3.0",
-  "description": "面向组件文档的 Markdown 静态站点生成器",
+  "name": "@stearsoft/mica-docs",
+  "version": "0.5.1-beta",
+  "description": "Markdown static site generator for component documentation",
   "type": "module",
   "repository": {"type": "git", "url": "git+https://github.com/chuck-robert/mica-docs.git"},
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
   "bin": {
     "mica-docs": "bin/mica-docs.js"
   },

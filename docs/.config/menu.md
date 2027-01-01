@@ -1,5 +1,4 @@
 ---
-mergeMenus: true
 items:
   - label: 手册
     children:
